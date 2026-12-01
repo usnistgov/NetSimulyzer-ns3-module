@@ -877,7 +877,7 @@ Orchestrator::SetupSimulation(void)
 }
 
 void
-Orchestrator::SetPollMobility(bool enable)
+Orchestrator::SetPollMobility(const bool enable)
 {
     NS_LOG_FUNCTION(this);
     m_pollMobility = enable;
@@ -894,7 +894,7 @@ Orchestrator::SetPollMobility(bool enable)
         }
         else
         {
-            m_mobilityPollEvent = Simulator::Schedule(Simulator::Now() - m_startTime,
+            m_mobilityPollEvent = Simulator::Schedule(m_startTime - Simulator::Now(),
                                                       &Orchestrator::PollMobility,
                                                       this);
         }
