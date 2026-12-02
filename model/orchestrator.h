@@ -681,6 +681,20 @@ class Orchestrator : public ns3::Object
     std::optional<Time::Unit> m_timeStepGranularity;
 
     /**
+     * Internal type for possible output modes
+     */
+    enum class OutputMode
+    {
+        File, Memory
+    };
+
+    /**
+     * Tracks if the user opted to output to a file
+     * or to keep output in memory
+     */
+    OutputMode m_outputMode{OutputMode::File};
+
+    /**
      * The ID to assign to the next series that requests it.
      * Separate member since all series share the same ID space
      */
