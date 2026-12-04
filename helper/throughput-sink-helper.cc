@@ -60,7 +60,7 @@ ThroughputSinkHelper::ThroughputSinkHelper(Ptr<Orchestrator> orchestrator,
                                            Time interval,
                                            const Time::Unit granularity,
                                            const ThroughputSink::Unit dataUnit)
-    : m_orchestrator{orchestrator},
+    : m_orchestrator{std::move(orchestrator)},
       m_interval{std::move(interval)},
       m_dataUnit{dataUnit},
       m_timeUnit{granularity}
@@ -160,7 +160,7 @@ ThroughputSinkHelper::SetDataUnit(const ThroughputSink::Unit unit)
 }
 
 Ptr<ThroughputSink>
-ThroughputSinkHelper::LinkTxTraces(Ptr<Application> app, std::string name)
+ThroughputSinkHelper::LinkTxTraces(Ptr<Application> app, const std::string& name)
 {
     const auto appTypeId = app->GetInstanceTypeId();
     const auto it = m_txTraceSources.find(appTypeId.GetUid());
@@ -180,7 +180,7 @@ ThroughputSinkHelper::LinkTxTraces(Ptr<Application> app, std::string name)
     {
         app->TraceConnectWithoutContext(
             traceSourceName,
-            MakeCallback(&ThroughputSinkHelper::PacketTracedCallback, this, sink));
+            MakeBoundCallback(&ThroughputSinkHelper::PacketTracedCallback, sink));
     }
 
     else if (traceSourceType == "ns3::psc::McpttPttApp:TxRxTracedCallback")
@@ -188,7 +188,7 @@ ThroughputSinkHelper::LinkTxTraces(Ptr<Application> app, std::string name)
 #ifdef HAS_PSC
         app->TraceConnectWithoutContext(
             traceSourceName,
-            MakeCallback(&NetSimulyzerThroughputCharting::McpttPttAppTxRxTracedCallback,
+            MakeCallback(&ThroughputSinkHelper::McpttPttAppTxRxTracedCallback,
                          this,
                          sink));
 #else
@@ -206,7 +206,7 @@ ThroughputSinkHelper::LinkTxTraces(Ptr<Application> app, std::string name)
 }
 
 Ptr<ThroughputSink>
-ThroughputSinkHelper::LinkRxTraces(Ptr<Application> app, std::string name)
+ThroughputSinkHelper::LinkRxTraces(Ptr<Application> app, const std::string& name)
 {
     const auto appTypeId = app->GetInstanceTypeId();
     const auto it = m_rxTraceSources.find(appTypeId.GetUid());
@@ -227,7 +227,7 @@ ThroughputSinkHelper::LinkRxTraces(Ptr<Application> app, std::string name)
     {
         app->TraceConnectWithoutContext(
             traceSourceName,
-            MakeCallback(&ThroughputSinkHelper::PacketAddressTracedCallback, this, sink));
+            MakeBoundCallback(&ThroughputSinkHelper::PacketAddressTracedCallback, sink));
     }
     else
     {

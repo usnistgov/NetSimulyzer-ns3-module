@@ -32,6 +32,7 @@
  */
 
 #include "orchestrator.h"
+#include "orchestrator.h"
 
 #include "building-configuration.h"
 #include "color.h"
@@ -282,7 +283,7 @@ Orchestrator::Orchestrator(const std::string& output_path)
     Init();
 }
 
-Orchestrator::Orchestrator(Orchestrator::MemoryOutputMode mode)
+Orchestrator::Orchestrator(Orchestrator::MemoryOutputMode) : m_outputMode{OutputMode::Memory}
 {
     Init();
 }
@@ -877,7 +878,7 @@ Orchestrator::SetupSimulation(void)
 }
 
 void
-Orchestrator::SetPollMobility(bool enable)
+Orchestrator::SetPollMobility(const bool enable)
 {
     NS_LOG_FUNCTION(this);
     m_pollMobility = enable;
@@ -894,7 +895,7 @@ Orchestrator::SetPollMobility(bool enable)
         }
         else
         {
-            m_mobilityPollEvent = Simulator::Schedule(Simulator::Now() - m_startTime,
+            m_mobilityPollEvent = Simulator::Schedule(m_startTime - Simulator::Now(),
                                                       &Orchestrator::PollMobility,
                                                       this);
         }
@@ -1792,7 +1793,8 @@ void
 Orchestrator::Flush(void)
 {
     NS_LOG_FUNCTION(this);
-    if (!m_file.is_open() || !m_file.good())
+
+    if (m_outputMode == OutputMode::File && (!m_file.is_open() || !m_file.good()))
     {
         NS_LOG_DEBUG("Flush() called on closed file");
         return;
@@ -1806,8 +1808,11 @@ Orchestrator::Flush(void)
     m_document["configuration"]["max-time"] =
         std::min(m_stopTime.GetNanoSeconds(), Simulator::Now().GetNanoSeconds());
 
-    m_file << m_document;
-    m_file.close();
+    if (m_outputMode == OutputMode::File)
+    {
+        m_file << m_document;
+        m_file.close();
+    }
 }
 
 void

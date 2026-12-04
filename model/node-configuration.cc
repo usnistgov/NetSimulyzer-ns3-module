@@ -286,7 +286,7 @@ NodeConfiguration::CourseChange(ns3::Ptr<const MobilityModel> model)
 }
 
 void
-NodeConfiguration::Transmit(Time duration, double targetSize, Color3 color)
+NodeConfiguration::Transmit(Time duration, const double targetSize, const Color3 color)
 {
     NS_LOG_FUNCTION(this << duration << targetSize);
 
@@ -317,6 +317,8 @@ NodeConfiguration::Transmit(Time duration, double targetSize, Color3 color)
     }
 
     m_orchestrator->HandleTransmit(event);
+
+    lastTransmissionEnd = event.time + event.duration;
 }
 
 Ptr<LogicalLink>

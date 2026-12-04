@@ -650,7 +650,7 @@ class Orchestrator : public ns3::Object
     /**
      * Flag indicating weather or not we'll schedule and run the PollMobility() method
      */
-    bool m_pollMobility;
+    bool m_pollMobility{};
 
     /**
      * Flag indicated we've hit the `SetupSimulation` method
@@ -679,6 +679,20 @@ class Orchestrator : public ns3::Object
      * The suggested unit for the `m_timeStep`
      */
     std::optional<Time::Unit> m_timeStepGranularity;
+
+    /**
+     * Internal type for possible output modes
+     */
+    enum class OutputMode
+    {
+        File, Memory
+    };
+
+    /**
+     * Tracks if the user opted to output to a file
+     * or to keep output in memory
+     */
+    OutputMode m_outputMode{OutputMode::File};
 
     /**
      * The ID to assign to the next series that requests it.
